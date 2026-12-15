@@ -94,6 +94,8 @@ Skills are grouped under `skills/<category>/` by general application, so the dir
 | Skill | Triggers | What it does |
 |-------|---------|--------------|
 | **claude-usage-review** | "review my claude usage", "optimize my claude token usage", "where am I wasting tokens" | Digests your local Claude Code session transcripts (bash+jq, zero model tokens) into skill-candidate and token-reduction suggestions. Designed to run on a weekly schedule via launchd/cron. |
+| **routing-work** | before starting a helper agent or session, when the model guard hook blocks a call, when writing a brief, or questions about cost/efficiency/which model | Decides where a piece of work should run (inline, helper agent, or separate session) and which model it gets, with a ratchet log for stepping a job's model tier up or down based on past runs. |
+| **writing-skills** | creating, editing or organizing a skill; asked to capture a workflow as a skill | Standing principles for writing skills that improve themselves, including the mandatory Learning Loop section every skill must carry. |
 
 ### `sales-ops/` — recurring sales reporting
 
