@@ -1,6 +1,6 @@
 ---
 name: dt-dashboard-design
-description: Dynatrace dashboard tile coloring, formatting and visual design - why coloring must nest inside visualizationSettings (the silent failure that renders every tile colorless), colorThresholdTarget and labelMode on singleValue, theme color variables and the categorical palette, colored section banners via "data record()" since markdown cannot be colored, sparklines with increase/decrease trend deltas, unitsOverrides for percent signs and decimals, and the DQL gotchas behind wrong-looking tiles (duration literals, server spans, percentages in makeTimeseries, partial timeseries buckets). Also covers executive dashboard layout. Use alongside the dtctl skill for any dashboard work.
+description: Dynatrace dashboard tile coloring, formatting and visual design - why coloring must nest inside visualizationSettings (the silent failure that renders every tile colorless), colorThresholdTarget and labelMode on singleValue, theme color variables and the categorical palette, colored section banners via "data record()" since markdown cannot be colored, clickable markdown links in table columns via columnTypeOverrides, sparklines with increase/decrease trend deltas, unitsOverrides for percent signs and decimals, and the DQL gotchas behind wrong-looking tiles (duration literals, server spans, percentages in makeTimeseries, partial timeseries buckets). Also covers executive dashboard layout. Use alongside the dtctl skill for any dashboard work.
 ---
 
 # Dynatrace Dashboard Design
@@ -250,6 +250,40 @@ visualizationSettings:
 - **A count rendering as `1.00`** — set `decimals: 0`.
 - **Want a real `%` sign** — `unitCategory: percentage`, `baseUnit: percent` (the
   value is already 0-100).
+
+## Table columns: clickable links
+
+**Markdown link syntax in a table cell renders as literal text, not a link —
+unless that column is explicitly declared `value: markdown`.** Building a
+`[name](url)` string with `concat()` is necessary but not sufficient; without
+the override the table just shows the raw `[name](url)` text to the user.
+
+```yaml
+visualizationSettings:
+  table:
+    columnTypeOverrides:
+      - id: 1                      # unique per override; any number works
+        fields: ["Artifact"]       # the query ALIAS (from `fields`), not the display header
+        value: markdown
+```
+
+Build the cell from that same alias:
+
+```dql
+| fieldsAdd Artifact = if(isNotNull(link), concat("[", name, "](", link, ")"), else: name)
+| fields Artifact, ...
+```
+
+- The link can be a relative path (no tenant prefix, e.g.
+  `/ui/apps/dynatrace.dashboards/dashboard/<id>`) — the dashboard renderer adds
+  the tenant prefix itself.
+- Branch on `isNotNull(link)` rather than always concatenating: a null `link`
+  silently produces a dead `[name](null)` link instead of falling back to
+  plain text.
+- Confirmed live against a real table with a mixed null/non-null link column —
+  this is the same mechanism entity-linked tables use (see
+  `dt-extension-development`'s `dashboards-platform/entity-links.md`), it just
+  isn't specific to extensions.
 
 ## Charts
 
